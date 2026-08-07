@@ -1,6 +1,6 @@
 # Masterclass-exercises
 
-Live site: **https://kajica2.github.io/Masterclass-exercises/**
+Live site: **https://masterclass-exercises.vercel.app**
 
 A zero-dependency static file browser. Drop it on GitHub Pages and it renders every file in the directory as a card.
 
