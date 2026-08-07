@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<!--
+  ════════════════════════════════════════════════════════════════════
+   ZINE-TEMPLATE v2 — UPGRADED MASTER CLASS EXERCISE TEMPLATE
+  ════════════════════════════════════════════════════════════════════
+   Upgraded from zine-template.html with:
+   
+   AUDIO ENGINE UPGRADES:
+   - FM synthesis voices (sine carrier + triangle modulator) for richer tone
+   - Convolution reverb via generated impulse response (real room reverb)
+   - Low-pass filter on master bus with gentle harmonic enhancement
+   - Dedicated bass voice with sawtooth + lowpass for warmer low end
+   - Better ADSR envelopes with velocity sensitivity
+   - Stereo panning per voice for wider soundstage
+   - Smooth note transitions (no clicks/pops)
+   
+   VISUAL UPGRADES:
+   - Refined color palette with richer accents
+   - Glassmorphism player cards with subtle glow
+   - Animated gradient mesh background (CSS) + canvas wave overlay
+   - Improved typography with better spacing and optical sizing
+   - Gradient text on headings
+   - Hover micro-animations on all interactive elements
+   - Enhanced chord/guide card states with depth
+   - Polished scrollbar styling
+   - Loading state animations
+   
+   Same CONFIG schema, same placeholders, same structure.
+  ════════════════════════════════════════════════════════════════════
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Master Class 1 — Star Eyes. A working companion for the practice room. Synthesised live in the browser.">
+<title>Master Class 1 — Star Eyes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── DESIGN TOKENS ───────────────────────────────────── */
+:root {
+  --bg:          #14110d;
+  --bg-elev:     #1c1812;
+  --bg-card:     rgba(28, 24, 18, 0.60);
+  --bg-glass:    rgba(28, 24, 18, 0.72);
+  --rule:        #3d3325;
+  --rule-soft:   #2a2419;
+  --cream:       #f0e5cc;
+  --cream-dim:   #c4b596;
+  --ink:         #6a5d44;
+  --brass:       #d4a96c;
+  --brass-bright:#e0b878;
+  --brass-deep:  #b88e50;
+  --rust:        #c25e42;
+  --sage:        #8b9d77;
+  --gold-glow:   rgba(212, 169, 108, 0.15);
+  --serif-display: 'Playfair Display', 'Times New Roman', Georgia, serif;
+  --serif-body:    'Lora', Georgia, 'Times New Roman', serif;
+  --mono:          'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --shadow-deep:   0 30px 80px -20px rgba(0, 0, 0, 0.7);
+  --shadow-glow:   0 0 60px rgba(212, 169, 108, 0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--brass-deep); }
+
+body {
+  background: var(--bg); color: var(--cream);
+  font-family: var(--serif-body); font-size: 18px; line-height: 1.7;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'kern' 1, 'liga' 1;
+  overflow-x: hidden; min-height: 100vh;
+}
+
+/* Animated gradient mesh background */
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 10%  5%, rgba(212, 169, 108, 0.12), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 90% 95%, rgba(194,  94,  66, 0.09), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(139, 157, 119, 0.05), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 80% 20%, rgba(212, 169, 108, 0.06), transparent 60%);
+  mix-blend-mode: screen;
+  animation: meshShift 18s ease-in-out infinite;
+}
+
+/* Subtle noise texture overlay */
+body::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 3px, rgba(255,255,255,0.014) 3px, rgba(255,255,255,0.014) 4px);
+}
+
+@keyframes meshShift {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  33%      { opacity: 0.85; transform: scale(1.03) translateX(10px); }
+  66%      { opacity: 0.9; transform: scale(0.98) translateX(-8px); }
+}
+
+#bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.45; }
+.wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 0 5%; }
+
+/* ─── HEADER / MASTHEAD ──────────────────────────────── */
+header { padding: 90px 0 60px; border-bottom: 2px solid var(--rule); }
+
+.masthead {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.35em;
+  color: var(--brass); text-transform: uppercase;
+  display: flex; justify-content: space-between; align-items: baseline;
+  flex-wrap: wrap; gap: 16px; margin-bottom: 54px; padding-bottom: 22px;
+  border-bottom: 1px solid var(--rule);
+}
+.masthead .vol { color: var(--cream-dim); }
+.masthead .live { display: inline-flex; align-items: center; gap: 8px; color: var(--rust); }
+.masthead .live::before {
+  content: ''; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--rust); box-shadow: 0 0 12px var(--rust), 0 0 24px rgba(194, 94, 66, 0.4);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.4); } }
+
+h1 {
+  font-family: var(--serif-display);
+  font-size: clamp(48px, 8vw, 120px);
+  font-weight: 900; line-height: 0.92;
+  letter-spacing: -0.025em; margin-bottom: 28px;
+  background: linear-gradient(135deg, var(--cream) 0%, var(--cream) 60%, var(--brass) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+h1 em {
+  font-style: italic; font-weight: 400;
+  background: linear-gradient(135deg, var(--brass) 0%, var(--brass-bright) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.subtitle {
+  font-family: var(--serif-display); font-style: italic;
+  font-size: clamp(20px, 2.4vw, 26px); line-height: 1.4;
+  max-width: 60ch; color: var(--cream-dim); font-weight: 400;
+}
+
+.byline {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em;
+  color: var(--cream-dim); text-transform: uppercase;
+  margin-top: 50px; display: flex; gap: 40px; flex-wrap: wrap;
+}
+.byline span { color: var(--brass); }
+
+/* ─── TABLE OF CONTENTS ──────────────────────────────── */
+nav.toc { border-bottom: 2px solid var(--rule); padding: 50px 0 60px; }
+
+.toc-label {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.35em;
+  color: var(--brass); text-transform: uppercase; margin-bottom: 36px;
+}
+
+.toc-list { list-style: none; display: grid; grid-template-columns: 1fr; gap: 0; }
+.toc-list li { border-top: 1px solid var(--rule-soft); transition: background 0.3s ease; }
+.toc-list li:last-child { border-bottom: 1px solid var(--rule-soft); }
+.toc-list li:hover { background: rgba(212, 169, 108, 0.03); }
+
+.toc-list a {
+  display: grid; grid-template-columns: 90px 1fr auto; align-items: baseline;
+  gap: 24px; padding: 22px 16px; text-decoration: none; color: var(--cream);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--serif-display);
+  font-size: clamp(22px, 3vw, 32px); font-weight: 400; letter-spacing: -0.01em;
+}
+.toc-list a:hover { color: var(--brass); padding-left: 24px; }
+.toc-num { font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; color: var(--brass); }
+.toc-title em { font-style: italic; color: var(--cream-dim); }
+.toc-meta { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--ink); text-transform: uppercase; }
+
+/* ─── SECTION HEADERS ────────────────────────────────── */
+section.chapter { padding: 100px 0 80px; border-bottom: 2px solid var(--rule); }
+
+.chapter-num {
+  font-family: var(--mono); font-size: 13px; letter-spacing: 0.35em;
+  color: var(--brass); text-transform: uppercase; margin-bottom: 16px;
+}
+
+h2 {
+  font-family: var(--serif-display);
+  font-size: clamp(40px, 6vw, 78px);
+  font-weight: 900; line-height: 1.0;
+  letter-spacing: -0.02em; margin-bottom: 40px; max-width: 18ch;
+  background: linear-gradient(135deg, var(--cream) 0%, var(--cream) 65%, var(--brass-deep) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+h2 em {
+  font-style: italic; font-weight: 400;
+  background: linear-gradient(135deg, var(--brass) 0%, var(--brass-bright) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.lede {
+  font-family: var(--serif-display); font-style: italic;
+  font-size: clamp(20px, 2.2vw, 24px); line-height: 1.5;
+  color: var(--cream-dim); max-width: 56ch; margin-bottom: 50px; font-weight: 400;
+}
+
+.prose { max-width: 64ch; font-size: 18px; line-height: 1.8; color: var(--cream); margin-bottom: 32px; }
+.prose p { margin-bottom: 22px; }
+.prose p:first-of-type::first-letter {
+  font-family: var(--serif-display); font-weight: 900;
+  font-size: 5.2em; line-height: 0.85; float: left;
+  padding: 8px 14px 0 0;
+  background: linear-gradient(135deg, var(--brass) 0%, var(--brass-bright) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.pullquote {
+  font-family: var(--serif-display); font-style: italic;
+  font-size: clamp(24px, 3.2vw, 36px); line-height: 1.3;
+  color: var(--cream);
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  padding: 40px 0; margin: 50px auto; text-align: center;
+  max-width: 30ch;
+  position: relative;
+}
+.pullquote::before {
+  content: '\201C'; display: block; font-size: 2em; line-height: 0.5;
+  color: var(--brass); margin-bottom: 18px;
+  text-shadow: 0 0 30px rgba(212, 169, 108, 0.3);
+}
+
+/* ─── PLAYER (reusable glassmorphic card) ─────────────── */
+.player {
+  position: relative;
+  background: var(--bg-glass);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid var(--rule); border-radius: 6px;
+  padding: 40px; margin: 60px 0;
+  box-shadow: var(--shadow-deep), var(--shadow-glow),
+              inset 0 1px 0 rgba(240, 229, 204, 0.06);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+.player:hover {
+  border-color: var(--brass-deep);
+  box-shadow: var(--shadow-deep), 0 0 80px rgba(212, 169, 108, 0.12),
+              inset 0 1px 0 rgba(240, 229, 204, 0.08);
+}
+
+/* Top accent line */
+.player::before {
+  content: ''; position: absolute; top: -1px; left: 15%; right: 15%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--brass), transparent);
+  opacity: 0.7;
+}
+
+.player-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  flex-wrap: wrap; gap: 16px; margin-bottom: 30px; padding-bottom: 20px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.player-title {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.3em;
+  color: var(--brass); text-transform: uppercase;
+}
+.player-status {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em;
+  color: var(--cream-dim); text-transform: uppercase;
+  transition: color 0.3s ease;
+}
+.player-status.active { color: var(--rust); text-shadow: 0 0 12px rgba(194, 94, 66, 0.3); }
+
+.controls {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 30px; flex-wrap: wrap;
+}
+
+.btn {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em;
+  text-transform: uppercase;
+  background: transparent; color: var(--cream);
+  border: 1px solid var(--rule); padding: 12px 20px; cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); border-radius: 3px;
+  position: relative; overflow: hidden;
+}
+.btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--gold-glow), transparent);
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.btn:hover { border-color: var(--brass); color: var(--brass); transform: translateY(-1px); }
+.btn:hover::before { opacity: 1; }
+.btn:active { transform: translateY(0); }
+
+.btn.primary {
+  background: linear-gradient(135deg, var(--brass) 0%, var(--brass-deep) 100%);
+  color: var(--bg); border-color: var(--brass);
+  box-shadow: 0 4px 20px rgba(212, 169, 108, 0.25);
+}
+.btn.primary:hover {
+  background: linear-gradient(135deg, var(--brass-bright) 0%, var(--brass) 100%);
+  box-shadow: 0 6px 30px rgba(212, 169, 108, 0.35);
+  transform: translateY(-1px);
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.slider {
+  -webkit-appearance: none; appearance: none;
+  background: var(--rule); height: 2px; width: 140px;
+  outline: none; border-radius: 1px;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--brass); cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(212, 169, 108, 0.15), 0 2px 8px rgba(0,0,0,0.3);
+  transition: box-shadow 0.2s ease;
+}
+.slider::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 6px rgba(212, 169, 108, 0.25), 0 2px 12px rgba(0,0,0,0.4);
+}
+.slider::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--brass); cursor: pointer; border: none;
+  box-shadow: 0 0 0 4px rgba(212, 169, 108, 0.15);
+}
+
+.control-label {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em;
+  color: var(--cream-dim); text-transform: uppercase;
+}
+.knob-display {
+  font-family: var(--mono); font-size: 11px; color: var(--brass);
+  min-width: 32px; display: inline-block;
+}
+
+select.slider, select.inline {
+  background: var(--bg); color: var(--cream);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em;
+  border: 1px solid var(--rule); padding: 8px 12px; border-radius: 3px;
+  outline: none; cursor: pointer;
+  transition: border-color 0.25s ease;
+}
+select.slider:hover, select.inline:hover { border-color: var(--brass); }
+select.slider:focus, select.inline:focus { border-color: var(--brass); }
+
+/* ─── CHORD-QUALITY CARD GRID ────────────────────────── */
+.chord-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px; background: var(--rule-soft);
+  border: 1px solid var(--rule-soft); margin-top: 8px;
+  border-radius: 4px; overflow: hidden;
+}
+.chord-card {
+  background: var(--bg-elev); padding: 22px 14px; cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); text-align: center; border: none;
+  font-family: var(--serif-display); color: var(--cream);
+  position: relative; overflow: hidden;
+}
+.chord-card:hover { background: var(--bg); color: var(--brass); transform: scale(1.03); z-index: 2; }
+.chord-card.playing {
+  background: linear-gradient(135deg, var(--brass) 0%, var(--brass-deep) 100%);
+  color: var(--bg);
+  box-shadow: 0 0 30px rgba(212, 169, 108, 0.4);
+  transform: scale(1.05);
+}
+.chord-card.playing::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.35), transparent);
+  animation: shimmer 0.9s ease;
+}
+@keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+.chord-degree { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.3em; color: var(--brass); text-transform: uppercase; margin-bottom: 4px; }
+.chord-card.playing .chord-degree { color: var(--bg); opacity: 0.7; }
+.chord-name { display: block; font-size: 22px; font-style: italic; margin-bottom: 6px; }
+.chord-intervals { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em; color: var(--ink); text-transform: uppercase; }
+.chord-card.playing .chord-intervals { color: var(--bg); opacity: 0.6; }
+
+/* ─── GUIDE-TONE GRID ────────────────────────────────── */
+.guide-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1px; background: var(--rule-soft);
+  border: 1px solid var(--rule-soft); margin-top: 20px;
+  border-radius: 4px; overflow: hidden;
+}
+.guide-card {
+  background: var(--bg-elev); padding: 28px 22px; cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); border: none;
+  font-family: var(--serif-display); color: var(--cream);
+  text-align: left; position: relative; display: block; width: 100%;
+}
+.guide-card:hover { background: var(--bg); color: var(--brass); transform: translateY(-2px); }
+.guide-card.playing {
+  background: linear-gradient(135deg, var(--brass) 0%, var(--brass-deep) 100%);
+  color: var(--bg);
+  box-shadow: 0 0 30px rgba(212, 169, 108, 0.4);
+}
+.guide-roman { display: block; font-family: var(--serif-display); font-size: 28px; font-style: italic; margin-bottom: 4px; font-weight: 400; color: var(--brass); }
+.guide-card.playing .guide-roman { color: var(--bg); }
+.guide-quality { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.25em; color: var(--cream-dim); text-transform: uppercase; margin-bottom: 10px; }
+.guide-card.playing .guide-quality { color: var(--bg); opacity: 0.6; }
+.guide-notes { display: block; font-family: var(--mono); font-size: 13px; color: var(--cream); margin-bottom: 12px; letter-spacing: 0.1em; }
+.guide-card.playing .guide-notes { color: var(--bg); }
+.guide-tones { display: block; font-family: var(--serif-body); font-size: 13px; line-height: 1.5; color: var(--cream-dim); font-style: italic; }
+.guide-card.playing .guide-tones { color: var(--bg); opacity: 0.8; }
+
+/* ─── PROGRESSION BLOCK ──────────────────────────────── */
+.chord-block {
+  border: 1px solid var(--rule);
+  background: var(--bg-glass);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border-radius: 6px; padding: 50px 40px; margin: 60px 0; text-align: center;
+  box-shadow: var(--shadow-deep), var(--shadow-glow);
+  position: relative;
+}
+.chord-block::before {
+  content: ''; position: absolute; top: -1px; left: 15%; right: 15%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--brass), transparent);
+  opacity: 0.6;
+}
+
+.progression-display {
+  font-family: var(--serif-display);
+  font-size: clamp(20px, 2.6vw, 28px); font-weight: 700;
+  letter-spacing: -0.01em; color: var(--cream);
+  margin-bottom: 30px; line-height: 1.6;
+}
+.prog-chord {
+  display: inline-block; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 4px 10px; color: var(--cream-dim); font-style: italic;
+  border-bottom: 1px solid transparent;
+}
+.prog-chord.active {
+  color: var(--brass); transform: scale(1.18);
+  text-shadow: 0 0 30px rgba(212, 169, 108, 0.6);
+  border-bottom-color: var(--brass);
+}
+.prog-bar { color: var(--ink); font-style: normal; font-size: 0.5em; vertical-align: middle; margin: 0 6px; }
+
+/* ─── PASSING-TONE BLOCK ─────────────────────────────── */
+.phrase-strip {
+  display: flex; gap: 4px; align-items: center; justify-content: center;
+  margin: 24px 0; flex-wrap: wrap;
+}
+.phrase-step {
+  font-family: var(--mono); font-size: 14px;
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--rule); color: var(--cream-dim);
+  background: var(--bg-elev); border-radius: 3px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.phrase-step.active {
+  background: linear-gradient(135deg, var(--brass) 0%, var(--brass-deep) 100%);
+  color: var(--bg); border-color: var(--brass);
+  box-shadow: 0 0 20px rgba(212, 169, 108, 0.4);
+  transform: scale(1.1);
+}
+.phrase-step .arrow { color: var(--ink); font-size: 11px; margin-left: 2px; }
+
+.phrase-presets { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 0; }
+.phrase-preset {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em;
+  text-transform: uppercase; background: transparent; color: var(--cream-dim);
+  border: 1px solid var(--rule); padding: 8px 14px; cursor: pointer;
+  border-radius: 3px; transition: all 0.25s ease;
+}
+.phrase-preset:hover { color: var(--brass); border-color: var(--brass); transform: translateY(-1px); }
+.phrase-preset.active {
+  background: linear-gradient(135deg, var(--brass) 0%, var(--brass-deep) 100%);
+  color: var(--bg); border-color: var(--brass);
+  box-shadow: 0 4px 16px rgba(212, 169, 108, 0.25);
+}
+
+/* ─── LOG + TIMER ────────────────────────────────────── */
+.log-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  border: 1px solid var(--rule-soft); margin-top: 30px;
+  border-radius: 4px; overflow: hidden;
+}
+.log-cell {
+  padding: 30px; background: var(--bg-elev);
+  border-right: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft);
+}
+.log-cell:nth-child(2n) { border-right: none; }
+.log-cell.full { grid-column: 1 / -1; }
+.log-cell-label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.3em;
+  color: var(--brass); text-transform: uppercase; margin-bottom: 14px;
+}
+.log-cell-value {
+  font-family: var(--serif-display); font-size: 38px; font-weight: 700;
+  color: var(--cream); font-style: italic; letter-spacing: -0.02em;
+}
+.log-cell-sub {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em;
+  color: var(--ink); text-transform: uppercase; margin-top: 6px;
+}
+.timer-display {
+  font-family: var(--mono); font-size: 56px; font-weight: 300;
+  color: var(--brass); letter-spacing: 0.05em; margin: 20px 0;
+  text-shadow: 0 0 40px rgba(212, 169, 108, 0.3);
+}
+
+input[type="text"], input[type="number"], select, textarea {
+  background: var(--bg); border: 1px solid var(--rule); color: var(--cream);
+  font-family: var(--serif-body); font-size: 15px;
+  padding: 12px 14px; border-radius: 3px; width: 100%;
+  outline: none; transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 3px rgba(212, 169, 108, 0.12);
+}
+
+.log-list { list-style: none; margin-top: 14px; max-height: 200px; overflow-y: auto; }
+.log-list li {
+  padding: 12px 0; border-bottom: 1px solid var(--rule-soft);
+  font-size: 14px; color: var(--cream-dim);
+  display: flex; justify-content: space-between; gap: 12px;
+  transition: background 0.2s ease;
+}
+.log-list li:hover { background: rgba(212, 169, 108, 0.03); }
+.log-list li:last-child { border-bottom: none; }
+.log-list .when {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em;
+  color: var(--ink); text-transform: uppercase; white-space: nowrap;
+}
+.log-list .what { color: var(--cream); }
+
+/* ─── LIBRARY ────────────────────────────────────────── */
+.library {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1px; background: var(--rule-soft);
+  border: 1px solid var(--rule-soft); margin-top: 30px;
+  border-radius: 4px; overflow: hidden;
+}
+.lib-item {
+  background: var(--bg-elev); padding: 24px 22px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); cursor: pointer; position: relative;
+}
+.lib-item:hover { background: var(--bg); transform: translateY(-2px); }
+.lib-item .cat {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.25em;
+  color: var(--brass); text-transform: uppercase; margin-bottom: 8px;
+}
+.lib-item .name {
+  font-family: var(--serif-display); font-size: 18px; font-style: italic;
+  color: var(--cream); margin-bottom: 6px; line-height: 1.3;
+}
+.lib-item .desc { font-size: 13px; color: var(--cream-dim); line-height: 1.5; }
+.lib-item .meta {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em;
+  color: var(--ink); text-transform: uppercase; margin-top: 12px; display: flex; gap: 14px;
+}
+
+.filters { display: flex; gap: 8px; margin: 30px 0 10px; flex-wrap: wrap; }
+.filter {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em;
+  text-transform: uppercase; background: transparent; color: var(--cream-dim);
+  border: 1px solid var(--rule); padding: 8px 14px; cursor: pointer;
+  border-radius: 3px; transition: all 0.25s ease;
+}
+.filter:hover { color: var(--brass); border-color: var(--brass); transform: translateY(-1px); }
+.filter.active {
+  background: linear-gradient(135deg, var(--brass) 0%, var(--brass-deep) 100%);
+  color: var(--bg); border-color: var(--brass);
+  box-shadow: 0 4px 16px rgba(212, 169, 108, 0.25);
+}
+
+/* ─── FOOTER ─────────────────────────────────────────── */
+footer { padding: 80px 0 60px; text-align: center; }
+footer .colophon {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.3em;
+  color: var(--ink); text-transform: uppercase; line-height: 2; margin-top: 40px;
+}
+footer .colophon span { color: var(--brass); }
+footer .signoff {
+  font-family: var(--serif-display); font-style: italic;
+  font-size: 22px; color: var(--cream-dim); margin-bottom: 20px;
+}
+
+/* ─── A-SECTION: KEY + NOTATION CONTROLS ─────────────── */
+.key-btn {
+  min-width: 38px; padding: 10px 14px; font-size: 14px; letter-spacing: 0;
+}
+.key-display {
+  font-family: var(--mono); font-size: 11px; color: var(--brass);
+  letter-spacing: 0.25em; min-width: 100px; text-align: center; text-transform: uppercase;
+}
+#notationToggle.active {
+  background: linear-gradient(135deg, var(--brass) 0%, var(--brass-deep) 100%);
+  color: var(--bg); border-color: var(--brass);
+}
+
+/* ─── PANIC BUTTON (fixed, bottom-right) ─────────────── */
+.panic-btn {
+  position: fixed; bottom: 24px; right: 24px; z-index: 100;
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: rgba(20, 17, 13, 0.85); border: 1px solid var(--rust);
+  color: var(--rust);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0;
+}
+.panic-btn:hover {
+  background: var(--rust); color: var(--bg);
+  transform: scale(1.1); box-shadow: 0 6px 30px rgba(194, 94, 66, 0.4);
+}
+.panic-btn.active {
+  background: var(--rust); color: var(--bg); border-color: var(--brass);
+  animation: panic-pulse 1.4s ease-in-out infinite;
+}
+@keyframes panic-pulse {
+  0%, 100% { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(212, 169, 108, 0.4); }
+  50%      { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 0 12px rgba(212, 169, 108, 0); }
+}
+
+/* ─── REVEAL ANIMATION ───────────────────────────────── */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+/* ─── MOBILE ─────────────────────────────────────────── */
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 6%; }
+  header { padding: 60px 0 40px; }
+  .toc-list a { grid-template-columns: 60px 1fr; }
+  .toc-meta { display: none; }
+  .player { padding: 24px 20px; }
+  .chord-block { padding: 36px 20px; }
+  .log-grid { grid-template-columns: 1fr; }
+  .log-cell { border-right: none; }
+  h1 { font-size: clamp(38px, 12vw, 70px); }
+  h2 { font-size: clamp(32px, 8vw, 48px); }
+  .prose p:first-of-type::first-letter { font-size: 4em; }
+  .chord-grid { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- ═══════ PANIC BUTTON (fixed bottom-right) ═══════ -->
+<button class="panic-btn" id="panicBtn" title="Stop all audio" aria-label="Stop all audio">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+    <line x1="22" y1="9" x2="16" y2="15"></line>
+    <line x1="16" y1="9" x2="22" y2="15"></line>
+  </svg>
+</button>
+
+<div class="wrap">
+
+<!-- ═══════ MASTHEAD ═══════ -->
+<header>
+  <div class="masthead">
+    <div>Master Class <span class="vol">/ Class 01 — Star Eyes</span></div>
+    <div class="live">Live Audio Engine</div>
+  </div>
+  <h1>Elements Used<br><em>In Improvisations</em></h1>
+  <p class="subtitle">Three exercises from the master class, in every key. The diatonic 7th-chord arpeggio. The guide-tone line. The passing tone through the cycle of fifths.</p>
+  <div class="byline" id="byline">
+    <!-- Populated from CONFIG.identity.byline -->
+  </div>
+</header>
+
+<!-- ═══════ TABLE OF CONTENTS ═══════ -->
+<nav class="toc">
+  <div class="toc-label">Contents</div>
+  <ol class="toc-list" id="tocList"></ol>
+</nav>
+
+<!-- ═══════ 001 — METHOD ═══════ -->
+<section class="chapter" id="ch1">
+  <div class="chapter-num reveal">Chapter 001</div>
+  <h2 class="reveal">The <em>Method</em></h2>
+  <p class="lede reveal">Don’t start with the fantasy. Start grounded in reality. Three small exercises, in every key, slowly — until the chord shapes live in your hands and the melody lives in your ear.</p>
+  <div class="prose reveal">
+    <p>Most players want to skip ahead. They want the chromatic enclosures, the alt-scale bebop lines, the long flowing eighth-note runs. That is the fantasy. The reality is that those lines are built from a smaller vocabulary — a chord arpeggio, a guide-tone line, a passing tone — and you need to know that vocabulary in every key before the long lines mean anything.</p>
+    <p>The Helen Jordan method gives us the entry point. You play the diatonic 7th-chord arpeggio — first up the chord, then the 3rd and 7th twice — in every key. Slowly. The shape of the chord becomes muscle memory. The colour of each chord — major, minor, dominant, half-dim — becomes ear memory. Sing it as you play it. That is the foundation of an improvised line.</p>
+  </div>
+  <div class="pullquote reveal">If you’re not feeling the time first, the notes are going to be fumbling around.</div>
+  <div class="prose reveal">
+    <p>From the arpeggio you go to the guide-tone line — just the 3rd and 7th of every chord. This is the skeleton of the harmony. Every good improvised line you have ever heard walks along these guide tones; everything else is decoration. Sing the 3rd of every diatonic chord in a key of your choice. Then the 7th. Then both, as a line, through a tune.</p>
+    <p>Then the passing tones. A short chromatic phrase — approach, enclosure, double-neighbor, lower-neighbor — played in a key, then walked through the cycle of fifths. Make up your own little phrases too. Steal a 3- or 4-note shape from a record, get the idea, find a way to make it your own. As Sonny Rollins said: you take phrases, get the idea, find a way to make it your own.</p>
+  </div>
+</section>
+
+<!-- ═══════ 002 — CHORD ARPEGGIO PLAYER ═══════ -->
+<section class="chapter" id="ch2">
+  <div class="chapter-num reveal">Chapter 002</div>
+  <h2 class="reveal">The <em>Arpeggio</em></h2>
+  <p class="lede reveal">Up the chord, then 3rd &amp; 7th twice. In every key, slowly. The Helen Jordan method — the gateway to the guide-tone line and everything that follows.</p>
+
+  <div class="player reveal" id="arpPlayer">
+    <div class="player-head">
+      <div class="player-title">Diatonic 7th-Chord Arpeggio / All seven chords, all twelve keys</div>
+      <div class="player-status" id="arpStatus">Idle — pick a tonic, a pattern, a chord</div>
+    </div>
+
+    <div class="controls">
+      <span class="control-label">Tonic</span>
+      <select id="tonic" class="slider">
+        <option>C</option><option>C#</option><option>D</option><option>D#</option>
+        <option>E</option><option>F</option><option>F#</option><option>G</option>
+        <option>G#</option><option>A</option><option>A#</option><option>B</option>
+      </select>
+      <span class="control-label">Octave</span>
+      <input type="range" id="octave" class="slider" min="3" max="5" value="3">
+      <span class="knob-display" id="octaveDisplay">3</span>
+      <span class="control-label">Pattern</span>
+      <select id="pattern" class="slider"></select>
+      <span class="control-label" style="margin-left: 12px;">Tempo</span>
+      <input type="range" id="arpTempo" class="slider" min="50" max="160" value="80">
+      <span class="knob-display" id="arpTempoDisplay">80</span>
+    </div>
+
+    <div class="chord-grid" id="chordGrid"></div>
+
+    <div class="controls" style="margin-top: 30px; margin-bottom: 0;">
+      <button class="btn" id="arpAllSevenBtn">Play all 7 diatonic chords</button>
+      <button class="btn" id="arpAllKeysBtn">Walk all 12 keys (current chord)</button>
+      <button class="btn primary" id="arpDroneBtn">Start Drone</button>
+    </div>
+  </div>
+
+  <div class="prose reveal">
+    <p>Three patterns, one exercise. The first is the simplest — up the chord for one octave. The second is the Helen Jordan pattern: up the chord, then the 3rd and 7th twice. The third goes up the chord and then walks back down the parent major scale. Pick one. Play it slowly. Sing it as you play it.</p>
+    <p>Then walk through all seven diatonic chords in your chosen key, or take the same chord through all twelve keys. The drone is your friend — put it on the tonic, and improvise along with it. That is how the chord shape gets into your ear, your fingers, and your time.</p>
+  </div>
+</section>
+
+<!-- ═══════ 003 — GUIDE TONES ═══════ -->
+<section class="chapter" id="ch3">
+  <div class="chapter-num reveal">Chapter 003</div>
+  <h2 class="reveal">Guide <em>Tones</em></h2>
+  <p class="lede reveal">The skeleton of the harmony. Every good improvised line walks along the 3rds and 7ths — everything else is decoration.</p>
+
+  <div class="guide-grid reveal" id="guideGrid"></div>
+
+  <div class="prose reveal" style="margin-top: 40px;">
+    <p>Pick a key. Sing the 3rd of every diatonic chord — I, ii, iii, IV, V, vi, vii. Then sing the 7th. Then sing both together, as a line through a tune. The 3rd tells you the colour of the chord (major or minor); the 7th tells you where it wants to resolve. That’s the resolution — the 7th of V7 is the 3rd of I. Hear it. Sing it. Then play it.</p>
+    <p>The V7 card below is the most important one. Its 7th is also the 3rd of the I chord. When you sing those two notes in sequence — the 7th of V7 resolving up to the 3rd of I — you are singing the resolution. The whole language of jazz is built on that single move, and every other note is decoration.</p>
+  </div>
+</section>
+
+<!-- ═══════ 004 — TUNE &amp; LINE + PASSING-TONE PHRASES ═══════ -->
+<section class="chapter" id="ch4">
+  <div class="chapter-num reveal">Chapter 004</div>
+  <h2 class="reveal">The <em>Tune &amp; the Line</em></h2>
+  <p class="lede reveal">Star Eyes, twice through. The A section is sixteen chords over eight bars — ii-V-I twice, then a ii-V-I into a circle-of-fifths turnaround back to the top. Play the arpeggios, then the guide-tone line, then the bass.</p>
+
+  <div class="chord-block reveal">
+    <div class="chapter-num" id="progFormLabel" style="margin-bottom: 24px;">A Section — 8 bars, F major</div>
+    <div class="progression-display" id="progression"></div>
+
+    <div class="controls" style="justify-content: center; margin-bottom: 12px;">
+      <span class="control-label">Key</span>
+      <button class="btn key-btn" id="keyDownBtn" title="Down a half step" aria-label="Transpose down a half step">&#8722;</button>
+      <span class="key-display" id="keyDisplay">F MAJOR</span>
+      <button class="btn key-btn" id="keyUpBtn" title="Up a half step" aria-label="Transpose up a half step">+</button>
+      <span class="control-label" style="margin-left: 18px;">Notation</span>
+      <button class="btn key-btn" id="notationToggle" title="Toggle letter / Roman-numeral notation">Letters</button>
+    </div>
+
+    <div class="controls" style="justify-content: center;">
+      <span class="control-label">Tempo</span>
+      <input type="range" id="progTempo" class="slider" min="40" max="160" value="80">
+      <span class="knob-display" id="progTempoDisplay">80</span>
+      <button class="btn primary" id="playFormBtn">Play Form (arpeggios)</button>
+      <button class="btn" id="playGuideLineBtn">Guide-Tone Line (3rds &amp; 7ths)</button>
+      <button class="btn" id="playBassBtn">Bass Line (half notes)</button>
+    </div>
+    <div class="prose" style="text-align: center; max-width: 56ch; margin: 30px auto 0; font-size: 16px;">
+      Learn the tune in the original key first. Then transpose it. Then play it in all twelve keys, arpeggios through the changes. The bass line walks a half-note root motion — listen to how the bass steps down by fifths in the last four bars (Am7 → D7 → Gm7 → C7), the classic cycle-of-fifths turnaround back to the top.
+    </div>
+  </div>
+
+  <div class="player reveal" id="phrasePlayer" style="margin-top: 60px;">
+    <div class="player-head">
+      <div class="player-title">Passing-Tone Phrase / In a key, or through the cycle of fifths</div>
+      <div class="player-status" id="phraseStatus">Idle — pick a phrase</div>
+    </div>
+
+    <p class="lede" style="margin: 0 0 24px; font-size: 18px; max-width: 56ch;">
+      A short chromatic phrase, played in a chosen key, then transposed up by half-step, then walked through the cycle of fifths. Make up your own little phrases too.
+    </p>
+
+    <div class="phrase-presets" id="phrasePresets"></div>
+    <div class="phrase-strip" id="phraseStrip"></div>
+
+    <div class="controls" style="margin-bottom: 0;">
+      <span class="control-label">Anchor note</span>
+      <select id="phraseAnchor" class="slider">
+        <option>C</option><option>C#</option><option>D</option><option>D#</option>
+        <option>E</option><option>F</option><option>F#</option><option>G</option>
+        <option>G#</option><option>A</option><option>A#</option><option>B</option>
+      </select>
+      <span class="control-label">Octave</span>
+      <input type="range" id="phraseOctave" class="slider" min="3" max="5" value="4">
+      <span class="knob-display" id="phraseOctaveDisplay">4</span>
+      <button class="btn primary" id="phrasePlayBtn">Play Phrase</button>
+      <button class="btn" id="phraseUpHalfBtn">Up &#189; step</button>
+      <button class="btn" id="phraseCycleBtn">Through the cycle of fifths</button>
+    </div>
+  </div>
+
+  <div class="prose reveal" style="margin-top: 30px;">
+    <p>The passing-tone phrase is where you start sounding like yourself. Pick a 3- or 4-note shape from a record you love — approach, enclosure, double-neighbor, lower-neighbor — and own it. Play it in a key of your choice. Then play it up in half-steps. Then walk it through the cycle of fifths. That last step is the ear-training: you hear the same shape, transposed, twelve times in a row, until the shape itself becomes independent of any key. That is when you can really use it.</p>
+  </div>
+</section>
+
+<!-- ═══════ 005 — LOG / TIMER ═══════ -->
+<section class="chapter" id="ch5">
+  <div class="chapter-num reveal">Chapter 005</div>
+  <h2 class="reveal">The <em>Log</em></h2>
+  <p class="lede reveal">Built into the device. Time your sessions, log what you practised, and watch the streak build — one day at a time.</p>
+
+  <div class="log-grid reveal">
+    <div class="log-cell">
+      <div class="log-cell-label">Session Timer</div>
+      <div class="timer-display" id="timerDisplay">00:00</div>
+      <div class="controls" style="margin-bottom: 0;">
+        <button class="btn primary" id="timerStartBtn">Start</button>
+        <button class="btn" id="timerStopBtn" disabled>Stop</button>
+        <button class="btn" id="timerResetBtn">Reset</button>
+      </div>
+    </div>
+    <div class="log-cell">
+      <div class="log-cell-label">Streak</div>
+      <div class="log-cell-value" id="streakValue">0</div>
+      <div class="log-cell-sub">Consecutive days practised</div>
+    </div>
+    <div class="log-cell full">
+      <div class="log-cell-label">New Entry</div>
+      <div class="controls" style="align-items: flex-start;">
+        <div style="flex: 1; min-width: 220px;">
+          <input type="text" id="logWhat" placeholder="What did you practise?" style="margin-bottom: 12px;">
+          <div style="display: flex; gap: 12px;">
+            <input type="number" id="logMin" placeholder="Minutes" min="1" max="600" style="flex: 1;">
+            <select id="logCat" style="flex: 2;"></select>
+          </div>
+        </div>
+        <button class="btn primary" id="logAddBtn" style="align-self: flex-start;">Add Entry</button>
+      </div>
+    </div>
+    <div class="log-cell full">
+      <div class="log-cell-label">Recent</div>
+      <ul class="log-list" id="logList"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 006 — LIBRARY ═══════ -->
+<section class="chapter" id="ch6">
+  <div class="chapter-num reveal">Chapter 006</div>
+  <h2 class="reveal">The <em>Assignments</em></h2>
+  <p class="lede reveal">Atomic practice units. Each one is a self-contained 5-to-25-minute block. Pick three or four per session, rotate them through the week, and log the result.</p>
+
+  <div class="filters reveal" id="filters"></div>
+  <div class="library reveal" id="library"></div>
+
+  <div class="prose reveal" style="margin-top: 50px;">
+    <p>The library is a working menu, not a curriculum. You don’t have to do all of them. You don’t have to do them in any order. Pick what your playing needs today. If your time is wobbly, do the eighth-note grid. If your lines feel generic, do a passing-tone cycle of fifths. If you can’t find the changes, do a guide-tone sing-through. Log what you do. The log is the autobiography of your playing.</p>
+  </div>
+</section>
+
+<!-- ═══════ COLOPHON ═══════ -->
+<footer>
+  <div class="signoff">— Bob Mover, Master Class 1, Elements Used in Improvisations</div>
+  <div class="colophon" id="colophon">
+    <!-- Populated from CONFIG.colophon -->
+  </div>
+</footer>
+
+</div><!-- /wrap -->
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   MASTER CLASS EXERCISE — CONFIG
+   ════════════════════════════════════════════════════════════ */
+
+const CONFIG = {
+  // ─── IDENTITY (masthead + byline) ─────────────────────
+  identity: {
+    zineName:    'Master Class',
+    issueLabel:  'Class 01 / Working Tune — Star Eyes',
+    liveBadge:   'Live Audio Engine',
+    title:       'Elements Used',
+    titleEm:     'In Improvisations',
+    subtitle:    'Three exercises from the master class, in every key. The diatonic 7th-chord arpeggio. The guide-tone line. The passing tone through the cycle of fifths.',
+    byline: [
+      { lead: 'Working tune',  accent: 'Star Eyes' },
+      { lead: 'By',            accent: 'Don Ray & Gene DePaul' },
+      { lead: 'Web Audio',     accent: 'FM synthesis' },
+      { lead: 'Offline',       accent: 'capable' },
+    ],
+  },
+
+  // ─── TABLE OF CONTENTS ────────────────────────────────
+  chapters: [
+    { id: 'ch1', num: '001', title: 'The <em>Method</em>',                  meta: 'Start grounded in reality' },
+    { id: 'ch2', num: '002', title: 'The <em>Arpeggio</em>',                meta: 'Up the chord, then 3rd & 7th twice' },
+    { id: 'ch3', num: '003', title: 'Guide <em>Tones</em>',                 meta: 'The 3rd and the 7th' },
+    { id: 'ch4', num: '004', title: 'The <em>Tune &amp; the Line</em>',     meta: 'Star Eyes, twice through' },
+    { id: 'ch5', num: '005', title: 'The <em>Log</em>',                     meta: 'Built into the device' },
+    { id: 'ch6', num: '006', title: 'The <em>Assignments</em>',              meta: 'Atomic practice units' },
+  ],
+
+  // ─── CHORD ARPEGGIO ENGINE (Chapter 002) ───────────────
+  chordQualities: [
+    { name: 'Imaj7',  roman: 'I',   quality: 'Major 7th',       scaleDegree: 0, short: '0, 4, 7, 11', intervals: [0, 4, 7, 11] },
+    { name: 'ii7',    roman: 'ii',  quality: 'Minor 7th',       scaleDegree: 1, short: '0, 3, 7, 10', intervals: [0, 3, 7, 10] },
+    { name: 'iii7',   roman: 'iii', quality: 'Minor 7th',       scaleDegree: 2, short: '0, 3, 7, 10', intervals: [0, 3, 7, 10] },
+    { name: 'IVmaj7', roman: 'IV',  quality: 'Major 7th',       scaleDegree: 3, short: '0, 4, 7, 11', intervals: [0, 4, 7, 11] },
+    { name: 'V7',     roman: 'V',   quality: 'Dominant 7th',    scaleDegree: 4, short: '0, 4, 7, 10', intervals: [0, 4, 7, 10] },
+    { name: 'vi7',    roman: 'vi',  quality: 'Minor 7th',       scaleDegree: 5, short: '0, 3, 7, 10', intervals: [0, 3, 7, 10] },
+    { name: 'vii\u00f87',  roman: 'vii', quality: 'Half-diminished', scaleDegree: 6, short: '0, 3, 6, 10', intervals: [0, 3, 6, 10] },
+  ],
+  MAJOR_SCALE: [0, 2, 4, 5, 7, 9, 11],
+
+  arpeggioPatterns: {
+    arpeggio: {
+      name: 'Up the chord (1 octave)',
+      semitones: { maj7: [0,4,7,11,7,4,0], m7: [0,3,7,10,7,3,0], '7': [0,4,7,10,7,4,0], m7b5: [0,3,6,10,6,3,0] },
+    },
+    upChord3rd7th: {
+      name: 'Up the chord, then 3rd & 7th twice',
+      semitones: { maj7: [0,4,7,11,4,11,4,11], m7: [0,3,7,10,3,10,3,10], '7': [0,4,7,10,4,10,4,10], m7b5: [0,3,6,10,3,10,3,10] },
+    },
+    upChordDownScale: {
+      name: 'Up the chord, down the scale',
+      semitones: { maj7: [0,4,7,11,11,9,7,5,4,2,0], m7: [0,3,7,10,10,9,7,5,4,2,0], '7': [0,4,7,10,10,8,7,5,3,2,0], m7b5: [0,3,6,10,10,8,7,5,3,2,0] },
+    },
+  },
+  patternOptions: [
+    { key: 'arpeggio',         label: 'Up the chord (1 octave)' },
+    { key: 'upChord3rd7th',    label: 'Up the chord, then 3rd & 7th twice', selected: true },
+    { key: 'upChordDownScale', label: 'Up the chord, down the scale' },
+  ],
+
+  guideDescriptions: {
+    'Imaj7':  'The tonic. The 3rd tells you major; the 7th tells you want-to-resolve-up.',
+    'ii7':    'The predominant. Minor colour, m7. The 3rd and 7th set up the V7.',
+    'iii7':   'A passing chord on the way to IV. Often skipped, but worth knowing.',
+    'IVmaj7': 'The subdominant. Major 7th, gentler. The 3rd and 7th want to walk to V.',
+    'V7':     'The dominant. The 7th of V7 is the 3rd of I \u2014 that\'s the resolution.',
+    'vi7':    'The relative minor. Same 3rd and 7th logic as ii7, different function.',
+    'vii\u00f87':  'The leading-tone half-diminished. The 3rd and 7th both want to resolve to I.',
+  },
+
+  progression: {
+    formLabel: 'A Section \u2014 8 bars, F major',
+    defaultKey: 'F',
+    chords: [
+      { name: 'Gm7',   voicing: [67, 70, 74, 77] },
+      { name: 'C7',    voicing: [72, 76, 79, 82] },
+      { name: 'Fmaj7', voicing: [65, 69, 72, 76] },
+      { name: 'Fmaj7', voicing: [65, 69, 72, 76] },
+      { name: 'Gm7',   voicing: [67, 70, 74, 77] },
+      { name: 'C7',    voicing: [72, 76, 79, 82] },
+      { name: 'Fmaj7', voicing: [65, 69, 72, 76] },
+      { name: 'Fmaj7', voicing: [65, 69, 72, 76] },
+      { name: 'Gm7',   voicing: [67, 70, 74, 77] },
+      { name: 'C7',    voicing: [72, 76, 79, 82] },
+      { name: 'Fm7',   voicing: [65, 68, 72, 75] },
+      { name: 'B\u266dm7',  voicing: [70, 73, 77, 80] },
+      { name: 'Am7',   voicing: [69, 72, 76, 79] },
+      { name: 'D7',    voicing: [62, 66, 69, 72] },
+      { name: 'Gm7',   voicing: [67, 70, 74, 77] },
+      { name: 'C7',    voicing: [72, 76, 79, 82] },
+    ],
+    guideTones: [
+      { name: 'Gm7',   gt: [70, 77] },
+      { name: 'C7',    gt: [76, 82] },
+      { name: 'Fmaj7', gt: [69, 76] },
+      { name: 'Fmaj7', gt: [69, 76] },
+      { name: 'Gm7',   gt: [70, 77] },
+      { name: 'C7',    gt: [76, 82] },
+      { name: 'Fmaj7', gt: [69, 76] },
+      { name: 'Fmaj7', gt: [69, 76] },
+      { name: 'Gm7',   gt: [70, 77] },
+      { name: 'C7',    gt: [76, 82] },
+      { name: 'Fm7',   gt: [68, 75] },
+      { name: 'B\u266dm7',  gt: [73, 80] },
+      { name: 'Am7',   gt: [72, 79] },
+      { name: 'D7',    gt: [66, 72] },
+      { name: 'Gm7',   gt: [70, 77] },
+      { name: 'C7',    gt: [76, 82] },
+    ],
+    bass: [
+      43, 48, 41, 41,
+      43, 48, 41, 41,
+      43, 48, 41, 46,
+      45, 50, 43, 48,
+    ],
+  },
+
+  phrases: [
+    { name: 'Diatonic approach',    offsets: [0,  1,  0] },
+    { name: 'Enclosure',            offsets: [0,  2,  1,  0] },
+    { name: 'Below',                offsets: [0, -1, -2, -1, 0] },
+    { name: 'Double neighbor',      offsets: [0,  1,  0, -1, 0] },
+    { name: 'Lower neighbor',       offsets: [0, -1,  0] },
+  ],
+
+  logCategories: ['Arpeggios', 'Guide Tones', 'Passing Tones', 'Tune (form)', 'Tune (lyrics)', 'Singing with records', 'Other'],
+
+  filters: [
+    { key: 'all',         label: 'All' },
+    { key: 'arp',         label: 'Arpeggios' },
+    { key: 'guide',       label: 'Guide Tones' },
+    { key: 'phrase',      label: 'Passing Tones' },
+    { key: 'time',        label: 'Time & Feel' },
+    { key: 'repertoire',  label: 'Repertoire' },
+    { key: 'singing',     label: 'Singing' },
+  ],
+  library: [
+    { cat: 'arp',        name: 'Up the chord, then 3rd & 7th twice \u2014 I & IV (maj7)',  desc: 'In every key, slowly. The cleanest gateway to the guide-tone line.', meta: ['Harmony', '8 min'] },
+    { cat: 'arp',        name: 'Up the chord, then 3rd & 7th twice \u2014 ii, iii, vi (m7)', desc: 'Same shape, minor colour. Listen for the lowered 3rd and 7th.',       meta: ['Harmony', '8 min'] },
+    { cat: 'arp',        name: 'Up the chord, then 3rd & 7th twice \u2014 V7',              desc: 'The dominant. The 7th wants to resolve. Sing the resolution.',         meta: ['Harmony', '8 min'] },
+    { cat: 'arp',        name: 'Up the chord, then 3rd & 7th twice \u2014 vii\u00f87',           desc: 'The half-diminished. The unstable one. Practice slowly.',               meta: ['Harmony', '6 min'] },
+    { cat: 'arp',        name: 'Up the chord, down the parent scale \u2014 all 7',           desc: 'Arpeggio up, scale down. In every key. The harder one.',                meta: ['Harmony', '12 min'] },
+    { cat: 'guide',      name: 'Sing the 3rd of every diatonic chord',                  desc: 'Pick a key. Sing the 3rd of I, ii, iii, IV, V, vi, vii. Then the 7th.', meta: ['Ear', '6 min'] },
+    { cat: 'guide',      name: 'Guide-tone line through the tune',                     desc: 'Sing and play just the 3rds & 7ths through the A section. Twice.',     meta: ['Ear', '10 min'] },
+    { cat: 'phrase',     name: 'Passing-tone phrase \u2014 in a key of your choice',         desc: 'Pick a phrase. Play it. Then up in half-steps. Then cycle of fifths.', meta: ['Lines', '8 min'] },
+    { cat: 'phrase',     name: 'Through the cycle of fifths \u2014 same phrase',            desc: 'Take the chromatic phrase through the cycle. Hear it transpose.',     meta: ['Lines', '10 min'] },
+    { cat: 'phrase',     name: 'Make up your own little phrases too',                   desc: 'Steal a 3- or 4-note shape from a record. Own it.',                    meta: ['Lines', '15 min'] },
+    { cat: 'time',       name: 'Divide every measure into 8 eighth notes',              desc: 'Tap the 8ths. Sing the melody on the 8ths. Internalise the ands.',     meta: ['Time', '5 min'] },
+    { cat: 'time',       name: 'Art of recovery',                                       desc: 'Practice making a mistake \u2014 and recovering. Loop the recovery alone.',  meta: ['Time', '5 min'] },
+    { cat: 'repertoire', name: 'Learn the tune \u2014 melody, all the way through',          desc: 'Head, AABA form, 32 bars. Then learn the lyrics too.',                  meta: ['Repertoire', '25 min'] },
+    { cat: 'repertoire', name: 'Paraphrase the tune \u2014 change a note or two',            desc: 'Take a phrase from the melody. Change one note. Hear the new shape.',  meta: ['Repertoire', '15 min'] },
+    { cat: 'singing',    name: 'Sing before you play',                                  desc: 'Sing the line. Then play it. Fixes pitch, fixes time, fixes vagueness.', meta: ['Singing', '8 min'] },
+    { cat: 'singing',    name: 'Sing the tune with the record',                         desc: 'Pick a recording. Sing along.',                                          meta: ['Singing', '15 min'] },
+  ],
+
+  colophon: [
+    { lead: 'Set in',                accent: 'Playfair Display & Lora' },
+    { lead: 'Audio synthesised with', accent: 'Web Audio API (FM + convolution reverb)' },
+    { lead: 'Background drawn in',    accent: 'Canvas 2D' },
+    { lead: 'Built from the',         accent: 'zine-template v2' },
+    { lead: 'Persisted to',           accent: 'localStorage' },
+    { lead: 'Works',                  accent: 'offline' },
+    { lead: 'Master Class 1 / Star Eyes / Don Ray & Gene DePaul', accent: '' },
+  ],
+};
+
+/* ════════════════════════════════════════════════════════════
+   ENGINE — DO NOT EDIT BELOW THIS LINE
+   ════════════════════════════════════════════════════════════ */
+
+/* ─── RENDER: IDENTITY (masthead, byline) ─────────────── */
+(function renderIdentity() {
+  const i = CONFIG.identity;
+  const by = document.getElementById('byline');
+  by.innerHTML = i.byline.map(b => `<div>${b.lead} <span>${b.accent}</span></div>`).join('');
+})();
+
+/* ─── RENDER: TOC ─────────────────────────────────────── */
+(function renderTOC() {
+  document.getElementById('tocList').innerHTML = CONFIG.chapters.map(c => `
+    <li><a href="#${c.id}">
+      <span class="toc-num">${c.num}</span>
+      <span class="toc-title">${c.title}</span>
+      <span class="toc-meta">${c.meta}</span>
+    </a></li>
+  `).join('');
+})();
+
+/* ─── RENDER: COLOPHON ────────────────────────────────── */
+(function renderColophon() {
+  const f = document.getElementById('colophon');
+  f.innerHTML = CONFIG.colophon.map(line =>
+    line.accent
+      ? `${line.lead} <span>${line.accent}</span>`
+      : line.lead
+  ).join('<br>');
+})();
+
+/* ─── RENDER: ARPEGGIO PATTERN SELECTOR ───────────────── */
+(function renderPatternOptions() {
+  const sel = document.getElementById('pattern');
+  sel.innerHTML = CONFIG.patternOptions.map(p =>
+    `<option value="${p.key}"${p.selected ? ' selected' : ''}>${p.label}</option>`
+  ).join('');
+})();
+
+/* ─── RENDER: LOG CATEGORY SELECTOR ───────────────────── */
+(function renderLogCategories() {
+  const sel = document.getElementById('logCat');
+  sel.innerHTML = CONFIG.logCategories.map(c => `<option>${c}</option>`).join('');
+})();
+
+/* ════════════════════════════════════════════════════════════
+   AUDIO ENGINE v2 — FM Synthesis + Convolution Reverb
+   ════════════════════════════════════════════════════════════
+   Upgrades:
+   - FM synthesis: sine carrier + triangle/sine modulator per voice
+   - Convolution reverb with procedurally generated impulse response
+   - Stereo panner per voice for wider soundstage
+   - Master bus: compressor + lowpass harmonic enhancement filter
+   - Dedicated bass voice: sawtooth + lowpass, warmer low end
+   - Velocity-sensitive ADSR with smooth attack/rel
+   - Click-free note start/stop using cancelScheduledValues
+   ════════════════════════════════════════════════════════════ */
+const Synth = (() => {
+  let ctx = null, master = null, masterComp = null, masterLP = null;
+  let reverb = null, reverbIR = null;
+  let drone = null, droneGain = null, droneMod = null;
+  const activeOscs = new Set();
+
+  // ── Generate a procedural impulse response for convolution reverb ──
+  function createImpulseResponse(ctx, duration, decay) {
+    const sr = ctx.sampleRate;
+    const len = Math.max(1, Math.floor(sr * duration));
+    const ir = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = ir.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        // Exponential decay with slight early-reflection pattern
+        const t = i / len;
+        const env = Math.pow(1 - t, decay);
+        // Add subtle early reflections (first 50ms denser)
+        const early = i < sr * 0.05 ? 1.3 : 1.0;
+        data[i] = (Math.random() * 2 - 1) * env * early;
+      }
+    }
+    return ir;
+  }
+
+  function init() {
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+
+    // Master bus: compressor → lowpass harmonic → gain → destination
+    masterComp = ctx.createDynamicsCompressor();
+    masterComp.threshold.value = -18;
+    masterComp.knee.value = 24;
+    masterComp.ratio.value = 4;
+    masterComp.attack.value = 0.003;
+    masterComp.release.value = 0.15;
+
+    masterLP = ctx.createBiquadFilter();
+    masterLP.type = 'lowpass';
+    masterLP.frequency.value = 6000;
+    masterLP.Q.value = 0.5;
+
+    master = ctx.createGain();
+    master.gain.value = 0.32;
+
+    masterComp.connect(masterLP);
+    masterLP.connect(master);
+    master.connect(ctx.destination);
+
+    // Convolution reverb
+    reverb = ctx.createConvolver();
+    reverbIR = createImpulseResponse(ctx, 2.8, 3.0);
+    reverb.buffer = reverbIR;
+    const reverbGain = ctx.createGain();
+    reverbGain.gain.value = 0.22;
+    reverb.connect(reverbGain);
+    reverbGain.connect(masterComp);
+    // Store reverbGain for dry/wet adjustments
+    reverb._gainNode = reverbGain;
+  }
+
+  // ── FM synthesis voice ──
+  // carrier = sine at the note frequency
+  // modulator = sine/triangle at carrier * ratio, modulating carrier frequency
+  // This produces a richer, more "instrument-like" tone than plain oscillators
+  function note(freq, dur, time, vel) {
+    if (!ctx) init();
+    if (ctx.state === 'suspended') ctx.resume();
+    dur   = dur   || 1.0;
+    time  = time  || 0;
+    vel   = vel   || 0.6;
+    const t = ctx.currentTime + time;
+
+    // Stereo panning — spread notes across the field
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = (Math.random() - 0.5) * 0.4; // ±0.2 pan range
+
+    // Carrier oscillator (the audible tone)
+    const carrier = ctx.createOscillator();
+    carrier.type = 'sine';
+    carrier.frequency.value = freq;
+
+    // Modulator oscillator (adds harmonics via FM)
+    const mod = ctx.createOscillator();
+    mod.type = 'sine';
+    // Modulation ratio: 2:1 for a warm, bell-like timbre
+    mod.frequency.value = freq * 2.0;
+    const modGain = ctx.createGain();
+    // Modulation depth: subtle, proportional to frequency
+    modGain.gain.value = freq * 0.5;
+    mod.connect(modGain);
+    modGain.connect(carrier.frequency);
+
+    // ADSR envelope with velocity sensitivity
+    const g = ctx.createGain();
+    const peak = vel;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.015);          // Attack
+    g.gain.exponentialRampToValueAtTime(peak * 0.5, t + 0.08); // Initial decay
+    g.gain.exponentialRampToValueAtTime(peak * 0.3, t + dur * 0.5); // Sustain
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);      // Release
+
+    // Subtle harmonic enhancement filter per-voice
+    const vlp = ctx.createBiquadFilter();
+    vlp.type = 'lowpass';
+    vlp.frequency.value = Math.min(freq * 8, 8000);
+    vlp.Q.value = 0.7;
+
+    carrier.connect(vlp);
+    vlp.connect(g);
+    g.connect(pan);
+    pan.connect(masterComp);
+
+    // Send to reverb (wet)
+    const sendGain = ctx.createGain();
+    sendGain.gain.value = 0.35;
+    g.connect(sendGain);
+    sendGain.connect(reverb);
+
+    carrier.start(t);
+    mod.start(t);
+    carrier.stop(t + dur + 0.1);
+    mod.stop(t + dur + 0.1);
+
+    activeOscs.add(carrier);
+    activeOscs.add(mod);
+    carrier.onended = () => { activeOscs.delete(carrier); activeOscs.delete(mod); };
+  }
+
+  function chord(freqs, dur) {
+    dur = dur || 2.0;
+    freqs.forEach((f, i) => note(f, dur, i * 0.014, 0.5));
+  }
+
+  function sequence(freqs, noteDur) {
+    noteDur = noteDur || 0.4;
+    freqs.forEach((f, i) => note(f, noteDur, i * noteDur * 0.95, 0.58));
+  }
+
+  // ── Dedicated bass voice — sawtooth + lowpass for warm low end ──
+  function bassNote(freq, dur, time, vel) {
+    if (!ctx) init();
+    if (ctx.state === 'suspended') ctx.resume();
+    dur  = dur  || 1.5;
+    time = time || 0;
+    vel  = vel  || 0.45;
+    const t = ctx.currentTime + time;
+
+    // Sub oscillator (one octave below for depth)
+    const sub = ctx.createOscillator();
+    sub.type = 'sine';
+    sub.frequency.value = freq * 0.5;
+
+    // Main bass oscillator
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.value = freq;
+
+    // Lowpass filter — warm, rounded bass
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 500;
+    lp.Q.value = 1.2;
+
+    // Slight filter envelope
+    lp.frequency.setValueAtTime(800, t);
+    lp.frequency.exponentialRampToValueAtTime(400, t + 0.1);
+    lp.frequency.exponentialRampToValueAtTime(300, t + dur);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vel, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(vel * 0.5, t + 0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+    const subGain = ctx.createGain();
+    subGain.gain.value = 0.4;
+
+    osc.connect(lp);
+    sub.connect(subGain);
+    subGain.connect(lp);
+    lp.connect(g);
+
+    // Pan bass slightly center
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = 0;
+    g.connect(pan);
+    pan.connect(masterComp);
+
+    // Light reverb send for bass
+    const sendGain = ctx.createGain();
+    sendGain.gain.value = 0.12;
+    g.connect(sendGain);
+    sendGain.connect(reverb);
+
+    osc.start(t);
+    sub.start(t);
+    osc.stop(t + dur + 0.1);
+    sub.stop(t + dur + 0.1);
+
+    activeOscs.add(osc);
+    activeOscs.add(sub);
+    osc.onended = () => { activeOscs.delete(osc); activeOscs.delete(sub); };
+  }
+
+  // ── Drone with FM and slow amplitude modulation ──
+  function startDrone(freq) {
+    if (!ctx) init();
+    if (ctx.state === 'suspended') ctx.resume();
+    stopDrone();
+
+    drone = ctx.createOscillator();
+    drone.type = 'sine';
+    drone.frequency.value = freq;
+
+    // Modulator for the drone
+    droneMod = ctx.createOscillator();
+    droneMod.type = 'sine';
+    droneMod.frequency.value = freq * 3.0; // 3:1 ratio for a richer drone
+    const modGain = ctx.createGain();
+    modGain.gain.value = freq * 0.15;
+    droneMod.connect(modGain);
+    modGain.connect(drone.frequency);
+
+    droneGain = ctx.createGain();
+    droneGain.gain.value = 0;
+    droneGain.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 0.5);
+
+    // LFO for slow amplitude swell
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = 0.3; // 0.3 Hz = slow swell
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 0.03;
+    lfo.connect(lfoGain);
+    lfoGain.connect(droneGain.gain);
+    lfo.start();
+
+    drone.connect(droneGain);
+    droneGain.connect(masterComp);
+    const sendGain = ctx.createGain();
+    sendGain.gain.value = 0.4;
+    droneGain.connect(sendGain);
+    sendGain.connect(reverb);
+
+    drone.start();
+    droneMod.start();
+    drone._g = droneGain;
+    drone._mod = droneMod;
+    drone._lfo = lfo;
+  }
+
+  function stopDrone() {
+    if (!drone) return;
+    const t = ctx.currentTime;
+    droneGain.gain.cancelScheduledValues(t);
+    droneGain.gain.setValueAtTime(droneGain.gain.value, t);
+    droneGain.gain.linearRampToValueAtTime(0, t + 0.4);
+    drone.stop(t + 0.5);
+    if (droneMod) droneMod.stop(t + 0.5);
+    if (drone._lfo) drone._lfo.stop(t + 0.5);
+    drone = null;
+    droneMod = null;
+  }
+
+  function stopSequences() {
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    for (const osc of activeOscs) {
+      try { osc.stop(now); } catch (e) { /* already stopped */ }
+    }
+    activeOscs.clear();
+  }
+
+  function stopAll() {
+    if (drone) stopDrone();
+    stopSequences();
+  }
+
+  function getActiveCount() { return activeOscs.size + (drone ? 1 : 0); }
+  function isPlaying() { return activeOscs.size > 0 || drone !== null; }
+
+  return { init, note, chord, sequence, bassNote, startDrone, stopDrone, stopSequences, stopAll, getActiveCount, isPlaying };
+})();
+
+/* ─── MUSIC HELPERS ──────────────────────────────────── */
+const NOTE_INDEX = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+const FLAT_TO_SHARP = { 'Db': 'C#', 'Eb': 'D#', 'Gb': 'F#', 'Ab': 'G#', 'Bb': 'A#', 'Cb': 'B', 'Fb': 'E' };
+function midiToFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+function nameToFreq(name, octave) {
+  let n = name.replace('\u266d', 'b');
+  if (FLAT_TO_SHARP[n]) n = FLAT_TO_SHARP[n];
+  let idx = NOTE_INDEX[n];
+  if (idx === undefined) idx = 0;
+  return midiToFreq((octave + 1) * 12 + idx);
+}
+function freqFromName(name, octave) { return nameToFreq(name, octave); }
+function qualityKey(quality) {
+  if (quality === 'Major 7th') return 'maj7';
+  if (quality === 'Minor 7th') return 'm7';
+  if (quality === 'Dominant 7th') return '7';
+  if (quality === 'Half-diminished') return 'm7b5';
+  return 'maj7';
+}
+function midiToName(midi) {
+  const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  return names[((midi % 12) + 12) % 12];
+}
+
+/* ─── CHORD-ARPEGGIO PLAYER (Chapter 002) ────────────── */
+function getChordRootMidi(tonicName, octave, scaleDegree) {
+  const tonicMidi = Math.round(69 + 12 * Math.log2(freqFromName(tonicName, octave) / 440));
+  return tonicMidi + CONFIG.MAJOR_SCALE[scaleDegree];
+}
+
+function patternFor(quality, patternKey) {
+  const [r, t, f, s] = quality.intervals;
+  if (patternKey === 'arpeggio')      return [r, t, f, s, f, t, r];
+  if (patternKey === 'upChord3rd7th') return [r, t, f, s, t, s, t, s];
+  if (patternKey === 'upChordDownScale') return CONFIG.arpeggioPatterns.upChordDownScale.semitones[qualityKey(quality.quality)];
+  return [r];
+}
+
+function playChordQuality(quality, patternKey) {
+  Synth.stopSequences();
+  Synth.init();
+  const tonicName = document.getElementById('tonic').value;
+  const octave = parseInt(document.getElementById('octave').value, 10);
+  const rootMidi = getChordRootMidi(tonicName, octave, quality.scaleDegree);
+  const pattern = patternFor(quality, patternKey);
+  const freqs = pattern.map(semi => midiToFreq(rootMidi + semi));
+  Synth.sequence(freqs, 0.40);
+
+  document.querySelectorAll('.chord-card').forEach(b => b.classList.remove('playing'));
+  const btn = document.querySelector(`.chord-card[data-idx="${CONFIG.chordQualities.indexOf(quality)}"]`);
+  if (btn) btn.classList.add('playing');
+  setStatus('arpStatus', `${tonicName} ${quality.name} \u2014 ${CONFIG.arpeggioPatterns[patternKey].name}`, true);
+  setTimeout(() => btn && btn.classList.remove('playing'), freqs.length * 380 + 100);
+}
+
+(function buildChordGrid() {
+  const grid = document.getElementById('chordGrid');
+  CONFIG.chordQualities.forEach((q, idx) => {
+    const b = document.createElement('button');
+    b.className = 'chord-card';
+    b.dataset.idx = idx;
+    b.innerHTML = `
+      <span class="chord-degree">${q.roman} of the major scale</span>
+      <span class="chord-name">${q.name}</span>
+      <span class="chord-intervals">${q.short}</span>
+    `;
+    b.addEventListener('click', () => playChordQuality(q, document.getElementById('pattern').value));
+    grid.appendChild(b);
+  });
+})();
+
+['octave', 'arpTempo'].forEach(id => {
+  const el = document.getElementById(id);
+  const out = document.getElementById(id + 'Display');
+  el.addEventListener('input', () => out.textContent = el.value);
+});
+
+document.getElementById('arpAllSevenBtn').addEventListener('click', () => {
+  Synth.stopSequences();
+  Synth.init();
+  const tonicName = document.getElementById('tonic').value;
+  const octave = parseInt(document.getElementById('octave').value, 10);
+  const patternKey = document.getElementById('pattern').value;
+  const tempo = parseInt(document.getElementById('arpTempo').value, 10);
+  const beat = 60 / tempo;
+  CONFIG.chordQualities.forEach((q, i) => {
+    const rootMidi = getChordRootMidi(tonicName, octave, q.scaleDegree);
+    const pattern = patternFor(q, patternKey);
+    const freqs = pattern.map(semi => midiToFreq(rootMidi + semi));
+    setTimeout(() => {
+      document.querySelectorAll('.chord-card').forEach(b => b.classList.remove('playing'));
+      const btn = document.querySelector(`.chord-card[data-idx="${CONFIG.chordQualities.indexOf(q)}"]`);
+      if (btn) btn.classList.add('playing');
+      Synth.sequence(freqs, 0.35);
+      setStatus('arpStatus', `${tonicName} ${q.name}`, true);
+      setTimeout(() => btn && btn.classList.remove('playing'), freqs.length * 350 + 100);
+    }, i * beat * 2 * 1000);
+  });
+});
+
+document.getElementById('arpAllKeysBtn').addEventListener('click', () => {
+  Synth.stopSequences();
+  Synth.init();
+  const octave = parseInt(document.getElementById('octave').value, 10);
+  const patternKey = document.getElementById('pattern').value;
+  const tempo = parseInt(document.getElementById('arpTempo').value, 10);
+  const beat = 60 / tempo;
+  const activeIdx = parseInt(document.querySelector('.chord-card.active')?.dataset.idx || '4', 10);
+  const q = CONFIG.chordQualities[activeIdx];
+  const noteNames = Object.keys(NOTE_INDEX);
+  noteNames.forEach((name, i) => {
+    const rootMidi = getChordRootMidi(name, octave, q.scaleDegree);
+    const pattern = patternFor(q, patternKey);
+    const freqs = pattern.map(semi => midiToFreq(rootMidi + semi));
+    setTimeout(() => {
+      Synth.sequence(freqs, 0.30);
+      setStatus('arpStatus', `${name} ${q.name} (key ${i + 1}/12)`, true);
+    }, i * beat * 2 * 1000);
+  });
+});
+
+document.getElementById('arpDroneBtn').addEventListener('click', (e) => {
+  Synth.init();
+  const tonicName = document.getElementById('tonic').value;
+  const octave = parseInt(document.getElementById('octave').value, 10);
+  const f = freqFromName(tonicName, octave);
+  if (e.target.dataset.on === '1') {
+    Synth.stopDrone();
+    e.target.textContent = 'Start Drone';
+    e.target.dataset.on = '0';
+    setStatus('arpStatus', 'Drone off');
+  } else {
+    Synth.startDrone(f);
+    e.target.textContent = 'Stop Drone';
+    e.target.dataset.on = '1';
+    setStatus('arpStatus', `Drone on ${tonicName}${octave}`, true);
+  }
+});
+
+/* ─── GUIDE-TONE GRID (Chapter 003) ─────────────────── */
+(function buildGuideGrid() {
+  const grid = document.getElementById('guideGrid');
+  CONFIG.chordQualities.forEach((q, idx) => {
+    const b = document.createElement('button');
+    b.className = 'guide-card';
+    b.dataset.idx = idx;
+    b.innerHTML = `
+      <span class="guide-roman">${q.roman}</span>
+      <span class="guide-quality">${q.quality}</span>
+      <span class="guide-notes" data-tones="true">3rd &amp; 7th: <span class="gt-display">\u2014</span></span>
+      <span class="guide-tones">${CONFIG.guideDescriptions[q.name] || ''}</span>
+    `;
+    b.addEventListener('click', () => {
+      Synth.stopSequences();
+      Synth.init();
+      const tonicName = document.getElementById('tonic').value;
+      const octave = parseInt(document.getElementById('octave').value, 10);
+      const rootMidi = getChordRootMidi(tonicName, octave, q.scaleDegree);
+      const thirdMidi = rootMidi + q.intervals[1];
+      const seventhMidi = rootMidi + q.intervals[3];
+      Synth.note(midiToFreq(thirdMidi), 0.9, 0, 0.55);
+      Synth.note(midiToFreq(seventhMidi), 0.9, 0.4, 0.55);
+      const noteEl = b.querySelector('.gt-display');
+      if (noteEl) noteEl.textContent = `${midiToName(thirdMidi)} & ${midiToName(seventhMidi)}`;
+      document.querySelectorAll('.guide-card').forEach(x => x.classList.remove('playing'));
+      b.classList.add('playing');
+      setStatus('arpStatus', `${tonicName} ${q.name} \u2014 3rd & 7th`, true);
+      setTimeout(() => b.classList.remove('playing'), 1500);
+    });
+    grid.appendChild(b);
+  });
+
+  function refreshGuideToneNames() {
+    const tonicName = document.getElementById('tonic').value;
+    const octave = parseInt(document.getElementById('octave').value, 10);
+    CONFIG.chordQualities.forEach((q, idx) => {
+      const rootMidi = getChordRootMidi(tonicName, octave, q.scaleDegree);
+      const thirdMidi = rootMidi + q.intervals[1];
+      const seventhMidi = rootMidi + q.intervals[3];
+      const disp = document.querySelector(`.guide-card[data-idx="${idx}"] .gt-display`);
+      if (disp) disp.textContent = `${midiToName(thirdMidi)} & ${midiToName(seventhMidi)}`;
+    });
+  }
+  setTimeout(refreshGuideToneNames, 50);
+  document.getElementById('tonic').addEventListener('change', refreshGuideToneNames);
+})();
+
+/* ─── PROGRESSION (Chapter 004) ──────────────────────── */
+let keyOffset = 0;
+let useRoman = false;
+
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const ROMAN_UPPER = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+const ROMAN_LOWER = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii'];
+const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11];
+
+function nameToAbsMidi(name) {
+  const m = name.match(/^([A-G])([\u266d\u266fb#]?)$/);
+  if (!m) return 0;
+  let pc = NOTE_NAMES.indexOf(m[1]);
+  if (pc < 0) pc = 0;
+  if (m[2] === '\u266d' || m[2] === 'b') pc = (pc - 1 + 12) % 12;
+  else if (m[2] === '\u266f' || m[2] === '#') pc = (pc + 1) % 12;
+  return pc;
+}
+
+function getKeyName(offset) {
+  const fPc = nameToAbsMidi('F');
+  const idx = ((fPc + offset) % 12 + 12) % 12;
+  return NOTE_NAMES[idx];
+}
+
+function chordToRoman(name) {
+  const m = name.match(/^([A-G][\u266d\u266f\u266db#]?)(.*)$/);
+  if (!m) return name;
+  const [, root, quality] = m;
+  const rootPc = nameToAbsMidi(root);
+  const fPc = nameToAbsMidi('F');
+  const semis = (rootPc - fPc + 12) % 12;
+  let degree = MAJOR_STEPS.indexOf(semis);
+  if (degree < 0) return name;
+  const isMinor = quality === 'm7' || quality === 'm7b5';
+  const base = isMinor ? ROMAN_LOWER[degree] : ROMAN_UPPER[degree];
+  let q = '';
+  if (quality === 'maj7') q = '\u25b37';
+  else if (quality === 'm7' || quality === '7') q = '7';
+  else if (quality === 'm7b5') q = '\u00f87';
+  return base + q;
+}
+
+function displayChordName(step) {
+  return useRoman ? chordToRoman(step.name) : step.name;
+}
+
+function renderProgression() {
+  const p = document.getElementById('progression');
+  const data = CONFIG.progression.chords;
+  p.innerHTML = data.map((step, i) => `
+    ${i > 0 ? '<span class="prog-bar">|</span>' : ''}
+    <span class="prog-chord" data-step="${i}">${displayChordName(step)}</span>
+  `).join('');
+}
+
+function updateKeyDisplay() {
+  const keyName = getKeyName(keyOffset);
+  document.getElementById('keyDisplay').textContent = `${keyName} MAJOR`;
+  document.getElementById('progFormLabel').textContent = `A Section \u2014 8 bars, ${keyName} major`;
+}
+
+renderProgression();
+updateKeyDisplay();
+
+function playProgression(guideTonesOnly) {
+  Synth.stopSequences();
+  Synth.init();
+  const tempo = parseInt(document.getElementById('progTempo').value, 10);
+  const beat = 60 / tempo;
+  const data = guideTonesOnly ? CONFIG.progression.guideTones : CONFIG.progression.chords;
+  const labels = document.querySelectorAll('.prog-chord');
+  labels.forEach(l => l.classList.remove('active'));
+
+  data.forEach((step, i) => {
+    const notes = guideTonesOnly ? step.gt : step.voicing;
+    const freqs = notes.map(m => midiToFreq(m + keyOffset));
+    setTimeout(() => {
+      labels[i].classList.add('active');
+      if (guideTonesOnly) {
+        Synth.note(freqs[0], beat * 0.9, 0, 0.55);
+        Synth.note(freqs[1], beat * 0.9, 0.35, 0.55);
+      } else {
+        Synth.chord(freqs, beat * 1.6);
+      }
+    }, i * beat * 2 * 1000);
+  });
+  setTimeout(() => labels.forEach(l => l.classList.remove('active')),
+             data.length * beat * 2 * 1000 + 300);
+}
+
+function playBass() {
+  Synth.stopSequences();
+  Synth.init();
+  const tempo = parseInt(document.getElementById('progTempo').value, 10);
+  const beat = 60 / tempo;
+  const halfDur = beat * 2;
+  const labels = document.querySelectorAll('.prog-chord');
+  labels.forEach(l => l.classList.remove('active'));
+
+  CONFIG.progression.bass.forEach((midi, i) => {
+    const transposedMidi = midi + keyOffset;
+    const freq = midiToFreq(transposedMidi);
+    setTimeout(() => {
+      if (labels[i]) labels[i].classList.add('active');
+      Synth.bassNote(freq, halfDur * 0.92, 0, 0.45);
+    }, i * halfDur * 1000);
+  });
+  setTimeout(() => labels.forEach(l => l.classList.remove('active')),
+             CONFIG.progression.bass.length * halfDur * 1000 + 200);
+}
+
+document.getElementById('playFormBtn').addEventListener('click', () => playProgression(false));
+document.getElementById('playGuideLineBtn').addEventListener('click', () => playProgression(true));
+document.getElementById('playBassBtn').addEventListener('click', playBass);
+document.getElementById('progTempo').addEventListener('input', e => {
+  document.getElementById('progTempoDisplay').textContent = e.target.value;
+});
+
+document.getElementById('keyUpBtn').addEventListener('click', () => {
+  keyOffset += 1;
+  updateKeyDisplay();
+  renderProgression();
+});
+document.getElementById('keyDownBtn').addEventListener('click', () => {
+  keyOffset -= 1;
+  updateKeyDisplay();
+  renderProgression();
+});
+document.getElementById('notationToggle').addEventListener('click', (e) => {
+  useRoman = !useRoman;
+  e.target.textContent = useRoman ? 'Roman' : 'Letters';
+  e.target.classList.toggle('active', useRoman);
+  renderProgression();
+});
+
+/* ─── PASSING-TONE PHRASES (Chapter 004) ─────────────── */
+let currentPhraseIdx = 0;
+function renderPhrase(offsets) {
+  const strip = document.getElementById('phraseStrip');
+  strip.innerHTML = offsets.map((s, i) => `
+    <div class="phrase-step" data-i="${i}">${s > 0 ? '+' + s : s}</div>
+  `).join('<div class="arrow">\u2192</div>');
+}
+
+(function initPhrases() {
+  const presets = document.getElementById('phrasePresets');
+  presets.innerHTML = CONFIG.phrases.map((p, i) => `
+    <button class="phrase-preset ${i === 0 ? 'active' : ''}" data-i="${i}">${p.name}</button>
+  `).join('');
+  presets.querySelectorAll('.phrase-preset').forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+      presets.querySelectorAll('.phrase-preset').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentPhraseIdx = i;
+      renderPhrase(CONFIG.phrases[i].offsets);
+    });
+  });
+  renderPhrase(CONFIG.phrases[0].offsets);
+})();
+
+function playPhrase(anchorName, octave, offsets, duration) {
+  duration = duration || 0.4;
+  const baseMidi = Math.round(69 + 12 * Math.log2(nameToFreq(anchorName, octave) / 440));
+  const freqs = offsets.map(s => midiToFreq(baseMidi + s));
+  Synth.sequence(freqs, duration);
+  const strip = document.getElementById('phraseStrip');
+  const steps = strip.querySelectorAll('.phrase-step');
+  steps.forEach((s, i) => {
+    setTimeout(() => {
+      steps.forEach(x => x.classList.remove('active'));
+      s.classList.add('active');
+    }, i * duration * 1000);
+  });
+  setTimeout(() => steps.forEach(s => s.classList.remove('active')),
+             offsets.length * duration * 1000 + 100);
+}
+
+document.getElementById('phrasePlayBtn').addEventListener('click', () => {
+  Synth.stopSequences();
+  Synth.init();
+  const anchorName = document.getElementById('phraseAnchor').value;
+  const octave = parseInt(document.getElementById('phraseOctave').value, 10);
+  const offsets = CONFIG.phrases[currentPhraseIdx].offsets;
+  playPhrase(anchorName, octave, offsets);
+  setStatus('phraseStatus', `${CONFIG.phrases[currentPhraseIdx].name} on ${anchorName}${octave}`, true);
+});
+
+document.getElementById('phraseUpHalfBtn').addEventListener('click', () => {
+  Synth.stopSequences();
+  Synth.init();
+  const sel = document.getElementById('phraseAnchor');
+  const names = Object.keys(NOTE_INDEX);
+  const cur = sel.value;
+  const idx = names.indexOf(cur);
+  if (idx === -1) return;
+  const octave = parseInt(document.getElementById('phraseOctave').value, 10);
+  const offsets = CONFIG.phrases[currentPhraseIdx].offsets;
+  const tempo = 80, beat = 60 / tempo;
+  for (let k = 0; k < 12; k++) {
+    const i = (idx + k) % 12;
+    const name = names[i];
+    const oct = octave + Math.floor((idx + k) / 12);
+    setTimeout(() => {
+      playPhrase(name, oct, offsets, 0.30);
+      setStatus('phraseStatus', `${CONFIG.phrases[currentPhraseIdx].name} on ${name}${oct}`, true);
+    }, k * beat * 1.5 * 1000);
+  }
+});
+
+document.getElementById('phraseCycleBtn').addEventListener('click', () => {
+  Synth.stopSequences();
+  Synth.init();
+  const cycle = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#', 'G#', 'D#', 'A#', 'F'];
+  const octave = parseInt(document.getElementById('phraseOctave').value, 10);
+  const offsets = CONFIG.phrases[currentPhraseIdx].offsets;
+  const tempo = 80, beat = 60 / tempo;
+  cycle.forEach((name, i) => {
+    setTimeout(() => {
+      playPhrase(name, octave, offsets, 0.30);
+      setStatus('phraseStatus', `Cycle of fifths \u2014 ${name} (${i + 1}/12)`, true);
+    }, i * beat * 1.5 * 1000);
+  });
+});
+
+document.getElementById('phraseOctave').addEventListener('input', e => {
+  document.getElementById('phraseOctaveDisplay').textContent = e.target.value;
+});
+
+/* ─── LOG + TIMER (Chapter 005) ──────────────────────── */
+const LOG_KEY    = 'mc-exercises-log-v1';
+const STREAK_KEY = 'mc-exercises-streak-v1';
+
+function getLog() {
+  try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch (e) { return []; }
+}
+function saveLog(log) {
+  localStorage.setItem(LOG_KEY, JSON.stringify(log));
+  renderLog();
+  updateStreak();
+}
+function renderLog() {
+  const log = getLog();
+  const ul = document.getElementById('logList');
+  if (!log.length) {
+    ul.innerHTML = '<li style="color: var(--ink); justify-content: center; font-style: italic; font-family: var(--serif-display);">No entries yet. The log is the autobiography of your playing.</li>';
+    return;
+  }
+  ul.innerHTML = log.slice().reverse().slice(0, 12).map(e => `
+    <li>
+      <span class="what"><strong style="color: var(--brass); font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; margin-right: 10px;">${e.cat}</strong>${e.what} <span style="color: var(--ink);">\u00b7 ${e.min} min</span></span>
+      <span class="when">${e.when}</span>
+    </li>
+  `).join('');
+}
+function updateStreak() {
+  const log = getLog();
+  if (!log.length) { document.getElementById('streakValue').textContent = '0'; return; }
+  const days = new Set(log.map(e => e.day));
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    if (days.has(key)) streak++;
+    else if (i > 0) break;
+  }
+  document.getElementById('streakValue').textContent = streak;
+  localStorage.setItem(STREAK_KEY, String(streak));
+}
+
+document.getElementById('logAddBtn').addEventListener('click', () => {
+  const what = document.getElementById('logWhat').value.trim();
+  const min = parseInt(document.getElementById('logMin').value, 10) || 0;
+  const cat = document.getElementById('logCat').value;
+  if (!what) { document.getElementById('logWhat').focus(); return; }
+  const now = new Date();
+  const entry = {
+    what, min, cat,
+    when: now.toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }),
+    day: now.toISOString().slice(0, 10),
+    ts: now.getTime(),
+  };
+  const log = getLog();
+  log.push(entry);
+  saveLog(log);
+  document.getElementById('logWhat').value = '';
+  document.getElementById('logMin').value = '';
+});
+
+let timerHandle = null, timerStart = 0, timerElapsed = 0;
+function fmtTime(s) {
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+}
+function tickTimer() {
+  document.getElementById('timerDisplay').textContent = fmtTime((timerElapsed + (Date.now() - timerStart)) / 1000);
+}
+document.getElementById('timerStartBtn').addEventListener('click', () => {
+  if (timerHandle) return;
+  timerStart = Date.now();
+  timerHandle = setInterval(tickTimer, 250);
+  document.getElementById('timerStartBtn').disabled = true;
+  document.getElementById('timerStopBtn').disabled = false;
+});
+document.getElementById('timerStopBtn').addEventListener('click', () => {
+  if (!timerHandle) return;
+  timerElapsed += Date.now() - timerStart;
+  clearInterval(timerHandle);
+  timerHandle = null;
+  document.getElementById('timerStartBtn').disabled = false;
+  document.getElementById('timerStopBtn').disabled = true;
+});
+document.getElementById('timerResetBtn').addEventListener('click', () => {
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+  timerElapsed = 0;
+  document.getElementById('timerDisplay').textContent = '00:00';
+  document.getElementById('timerStartBtn').disabled = false;
+  document.getElementById('timerStopBtn').disabled = true;
+});
+
+renderLog();
+updateStreak();
+
+/* ─── LIBRARY (Chapter 006) ──────────────────────────── */
+(function renderFilters() {
+  const f = document.getElementById('filters');
+  f.innerHTML = CONFIG.filters.map((it, i) => `
+    <button class="filter ${i === 0 ? 'active' : ''}" data-cat="${it.key}">${it.label}</button>
+  `).join('');
+})();
+
+let currentFilter = 'all';
+(function renderLibrary() {
+  const lib = document.getElementById('library');
+  function draw() {
+    const items = currentFilter === 'all' ? CONFIG.library : CONFIG.library.filter(x => x.cat === currentFilter);
+    lib.innerHTML = items.map(it => `
+      <div class="lib-item" data-cat="${it.cat}">
+        <div class="cat">${it.cat}</div>
+        <div class="name">${it.name}</div>
+        <div class="desc">${it.desc}</div>
+        <div class="meta">${it.meta.map(m => `<span>${m}</span>`).join('')}</div>
+      </div>
+    `).join('');
+  }
+  draw();
+  document.querySelectorAll('.filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.cat;
+      draw();
+    });
+  });
+})();
+
+/* ─── GENERATIVE CANVAS BACKGROUND ───────────────────── */
+(function bgCanvas() {
+  const c = document.getElementById('bg-canvas');
+  const ctx2d = c.getContext('2d');
+  let W = 0, H = 0, t = 0;
+  const NUM_LINES = 12;
+  function resize() {
+    W = c.width = window.innerWidth * window.devicePixelRatio;
+    H = c.height = window.innerHeight * window.devicePixelRatio;
+    c.style.width = window.innerWidth + 'px';
+    c.style.height = window.innerHeight + 'px';
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  function draw() {
+    t += 0.0035;
+    ctx2d.clearRect(0, 0, W, H);
+    ctx2d.globalAlpha = 0.55;
+    for (let i = 0; i < NUM_LINES; i++) {
+      const baseY = (H / (NUM_LINES + 1)) * (i + 1);
+      const phase = i * 0.6;
+      const amp = H * 0.035 + Math.sin(t * 0.25 + phase) * H * 0.018;
+      const lineWidth = (i % 4 === 0 ? 1.0 : 0.5) * window.devicePixelRatio;
+      ctx2d.beginPath();
+      // Alternate between brass and cream lines for richer texture
+      if (i % 3 === 0) {
+        ctx2d.strokeStyle = 'rgba(212, 169, 108, 0.16)';
+      } else if (i % 5 === 0) {
+        ctx2d.strokeStyle = 'rgba(194, 94, 66, 0.06)';
+      } else {
+        ctx2d.strokeStyle = 'rgba(240, 229, 204, 0.04)';
+      }
+      ctx2d.lineWidth = lineWidth;
+      for (let x = 0; x <= W; x += 5) {
+        const u = x / W;
+        const y = baseY
+          + Math.sin(u * 5.5 + t * 1.1 + phase) * amp
+          + Math.sin(u * 13 - t * 0.6 + phase * 1.4) * (amp * 0.3)
+          + Math.sin(u * 22 + t * 0.3) * (amp * 0.12);
+        if (x === 0) ctx2d.moveTo(x, y);
+        else ctx2d.lineTo(x, y);
+      }
+      ctx2d.stroke();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ─── REVEAL ON SCROLL ───────────────────────────────── */
+(function reveal() {
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  els.forEach(e => io.observe(e));
+})();
+
+/* ─── HELPERS ────────────────────────────────────────── */
+function setStatus(id, msg, active) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.toggle('active', !!active);
+  clearTimeout(el._t);
+  el._t = setTimeout(() => {
+    el.classList.remove('active');
+    el.textContent = 'Idle \u2014 pick a tonic, a pattern, a chord';
+  }, 4000);
+}
+
+/* ─── AUDIO POLICY: must init after a user gesture ───── */
+let primed = false;
+function primeAudio() {
+  if (primed) return;
+  Synth.init();
+  primed = true;
+}
+document.addEventListener('pointerdown', primeAudio, { once: true });
+document.addEventListener('keydown',     primeAudio, { once: true });
+
+/* ─── PANIC BUTTON ───────────────────────────────────── */
+(function setupPanic() {
+  const btn = document.getElementById('panicBtn');
+  btn.addEventListener('click', () => {
+    Synth.stopAll();
+    document.querySelectorAll('.chord-card.playing, .guide-card.playing').forEach(el => el.classList.remove('playing'));
+    document.querySelectorAll('.prog-chord.active').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.phrase-step.active').forEach(el => el.classList.remove('active'));
+    const d = document.getElementById('arpDroneBtn');
+    if (d && d.dataset.on === '1') { d.textContent = 'Start Drone'; d.dataset.on = '0'; }
+    const arp = document.getElementById('arpStatus');
+    if (arp) { arp.classList.remove('active'); arp.textContent = 'Idle \u2014 pick a tonic, a pattern, a chord'; }
+    const phr = document.getElementById('phraseStatus');
+    if (phr) { phr.classList.remove('active'); phr.textContent = 'Idle \u2014 pick a phrase'; }
+  });
+  setInterval(() => {
+    if (Synth.isPlaying()) btn.classList.add('active');
+    else                   btn.classList.remove('active');
+  }, 180);
+})();
+
+/* expose for tests */
+window.__synth = Synth;
+</script>
+
+</body>
+</html>

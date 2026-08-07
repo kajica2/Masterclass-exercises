@@ -1,0 +1,21 @@
+# OS junk
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Editors
+.vscode/
+.idea/
+
+# Node (no actual deps today, but in case someone adds one)
+node_modules/
+npm-debug.log*
+
+# Vercel
+.vercel/
+
+# Generated manifest — kept in tree for first deploy, but you can choose
+# to gitignore it and regenerate in CI instead. Uncomment if so:
+# files.json
+.vercel

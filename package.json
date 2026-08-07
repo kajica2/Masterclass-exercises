@@ -1,0 +1,15 @@
+{
+  "name": "music-apps-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static file hub — scans the directory and renders cards. Zero deps.",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && python3 -m http.server 8000",
+    "watch": "node --watch build.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

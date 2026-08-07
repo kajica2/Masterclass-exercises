@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="auto" data-theme-pref="auto">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hub · Music Apps</title>
+<meta name="description" content="Auto-indexed hub for static files in this directory." />
+<meta name="color-scheme" content="light dark" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">📚</span>
+    <div class="brand-text">
+      <h1 id="hubTitle">Hub</h1>
+      <p id="hubSub" class="muted">Auto-indexed directory</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <div class="search">
+      <span class="search-icon" aria-hidden="true">🔎</span>
+      <input
+        id="search"
+        type="search"
+        placeholder="Search files…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search files"
+      />
+      <kbd class="search-hint" aria-hidden="true">/</kbd>
+    </div>
+    <div class="filter-tabs" role="tablist" aria-label="Filter by type">
+      <button class="filter-tab is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+      <button class="filter-tab" data-filter="html" role="tab" aria-selected="false">HTML</button>
+      <button class="filter-tab" data-filter="md" role="tab" aria-selected="false">Docs</button>
+      <button class="filter-tab" data-filter="code" role="tab" aria-selected="false">Code</button>
+      <button class="filter-tab" data-filter="media" role="tab" aria-selected="false">Media</button>
+    </div>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle theme (t)">
+      <span class="theme-icon" aria-hidden="true">◐</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="status" id="status" aria-live="polite"></section>
+  <section class="grid" id="grid" aria-label="Files"></section>
+  <section class="empty" id="empty" hidden>
+    <p>No files match your search.</p>
+    <button class="link-btn" id="emptyReset" type="button">Reset filters</button>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>
+    <span id="footerCount">— files</span> ·
+    <span id="footerUpdated">last built —</span> ·
+    <a href="./files.json" target="_blank" rel="noopener">manifest</a> ·
+    <a href="https://github.com/" target="_blank" rel="noopener">source</a>
+  </p>
+</footer>
+
+<template id="cardTpl">
+  <a class="card" href="#" target="_blank" rel="noopener">
+    <div class="card-icon" aria-hidden="true"></div>
+    <div class="card-body">
+      <h2 class="card-title"></h2>
+      <p class="card-name"></p>
+      <div class="card-meta">
+        <span class="badge ext"></span>
+        <span class="badge size"></span>
+        <span class="badge mtime"></span>
+      </div>
+    </div>
+    <div class="card-arrow" aria-hidden="true">↗</div>
+  </a>
+</template>
+
+<script src="./app.js" type="module"></script>
+</body>
+</html>
